@@ -16,6 +16,9 @@
     <link rel="apple-touch-icon" href="./pwa_icon_192x192.png">
 
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.2/dist/jspdf.umd.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/jspdf-autotable@3.8.4/dist/jspdf.plugin.autotable.min.js"></script>
     <style>
         :root {
             --bg: #f8fafc;
@@ -1427,14 +1430,16 @@
 .app-tab{display:none}.app-tab.active{display:block}.app-tab.active:not(#loTabPage) .so-lock-panel,.app-tab.active:not(#loTabPage) #soInputCard{display:none !important}.app-tab.active#loTabPage:not(.show-editor-so) .so-lock-panel,.app-tab.active#loTabPage:not(.show-editor-so) #soInputCard{display:none !important}/* V1: Editor + area Input SO/LO hanya terlihat pada Tab LO. */
     body.app-tab-dashboard .top-control-row, body.app-tab-dashboard > .container > .grid,
 body.app-tab-tertinggal .editor-bar, body.app-tab-tertinggal .top-control-row, body.app-tab-tertinggal > .container > .grid,
-body.app-tab-search .top-control-row, body.app-tab-search > .container > .grid { display:none !important; }
+body.app-tab-search .top-control-row, body.app-tab-search > .container > .grid,
+body.app-tab-report .top-control-row, body.app-tab-report > .container > .grid { display:none !important; }
 
 body.app-tab-dashboard .editor-bar,
-body.app-tab-search .editor-bar {
+body.app-tab-search .editor-bar,
+body.app-tab-report .editor-bar {
     display:flex !important;
     margin-bottom:16px;
 }
-    .app-tab-nav{position:fixed;left:0;right:0;bottom:0;z-index:10000;display:grid;grid-template-columns:repeat(4,1fr);gap:4px;padding:7px 8px calc(7px + env(safe-area-inset-bottom));background:rgba(255,255,255,.97);border-top:1px solid #cbd5e1;box-shadow:0 -4px 16px rgba(15,23,42,.10);backdrop-filter:blur(8px)}
+    .app-tab-nav{position:fixed;left:0;right:0;bottom:0;z-index:10000;display:grid;grid-template-columns:repeat(5,1fr);gap:4px;padding:7px 8px calc(7px + env(safe-area-inset-bottom));background:rgba(255,255,255,.97);border-top:1px solid #cbd5e1;box-shadow:0 -4px 16px rgba(15,23,42,.10);backdrop-filter:blur(8px)}
 .app-tab-btn{min-width:0;min-height:48px;border:1px solid #cbd5e1;border-radius:10px;background:#f8fafc;color:#334155;font-weight:800;font-size:.78rem;line-height:1.05;cursor:pointer}.app-tab-btn.active{background:#0f172a;color:#fff;border-color:#0f172a}.app-tab-btn small{display:block;font-size:.62rem;font-weight:600;margin-top:3px;opacity:.8}
 body{padding-bottom:82px}
 @media (min-width:801px){body{padding-bottom:92px}.app-tab-nav{left:50%;right:auto;transform:translateX(-50%);width:min(620px,calc(100% - 24px));border:1px solid #cbd5e1;border-radius:14px;bottom:12px}}
@@ -1767,6 +1772,33 @@ body.app-tab-dashboard .floating-nav-addon {
 #resumeBBMPage .resume-row-sub {
     display: none !important;
 }
+
+/* REPORT SO-LO */
+.report-panel{background:#fff;border:1px solid #cbd5e1;border-radius:14px;padding:16px;margin:14px 0;box-shadow:0 2px 8px rgba(15,23,42,.06)}
+.report-controls{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.report-controls .wide{grid-column:1/-1}
+.report-controls label{margin-bottom:6px}
+.report-controls input,.report-controls select{min-height:44px}
+.report-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+.report-actions button{width:auto;min-width:145px;min-height:44px}
+.report-actions .excel-btn{background:#15803d}.report-actions .pdf-btn{background:#1d4ed8}
+.report-preview{overflow:auto;margin-top:16px;border:1px solid #cbd5e1;border-radius:10px;background:#fff}
+.report-sheet{min-width:720px;padding:18px;color:#0f172a}
+.report-sheet-head{display:flex;justify-content:space-between;align-items:center;gap:12px;border-bottom:4px solid #123e70;padding-bottom:12px;margin-bottom:14px}
+.report-sheet-head h2{border:0;margin:0;padding:0;color:#102f59;font-size:1.35rem}
+.report-sheet-head p{margin:4px 0 0;color:#334155}
+.report-brand{background:#dbeafe;color:#123e70;border-radius:9px;padding:10px 14px;font-weight:800}
+.report-so-group td{background:#e3effb;font-weight:600}.report-lo-child td{background:#fff;padding-top:5px;padding-bottom:5px;color:#42536a}.report-lo-child td:nth-child(6){padding-left:18px}.report-table{width:100%;border-collapse:collapse;font-size:.82rem}
+.report-table th{background:#124477;color:#fff;padding:10px 8px;border:1px solid #9fb6ce;text-align:center;white-space:nowrap}
+.report-table td{padding:8px;border:1px solid #cbd5e1}
+.report-table tbody tr:nth-child(even){background:#eaf3fc}
+.report-table td.num{text-align:right;font-variant-numeric:tabular-nums}
+.report-table tfoot td{background:#cfe3fb;font-weight:900;border:1px solid #8aaaca}
+.report-status-done{color:#166534;background:#dcfce7;font-weight:800;text-align:center}
+.report-status-pending{color:#854d0e;background:#fef3c7;font-weight:800;text-align:center}.report-status-remaining{display:inline-block;color:#713f00;background:#ffcf66;border:1px solid #e69b00;border-radius:6px;padding:3px 7px;font-weight:900}.report-remaining-note{display:inline-block;margin-top:4px;color:#713f00;background:#fff0bd;border:1px solid #f2bd45;border-radius:5px;padding:2px 6px;font-weight:800}
+.report-product-pertalite{background:#fce7ef;font-weight:800}.report-product-biosolar{background:#dcfce7;font-weight:800}.report-product-pertamax{background:#dbeafe;font-weight:800}
+@media(max-width:640px){.report-controls{grid-template-columns:1fr}.report-controls .wide{grid-column:auto}.report-actions button{flex:1;min-width:0}}
+
 </style>
 
 </head>
@@ -2013,6 +2045,46 @@ body.app-tab-dashboard .floating-nav-addon {
         </div>
     </div>
 
+    <!-- TAB REPORT SO-LO -->
+    <div id="reportPage" class="app-tab report-page">
+      <h2>📑 Laporan SO–LO</h2>
+      <p style="color:#64748b;margin-top:-6px">Pilih jenis laporan, periode, lalu ekspor ke PDF atau Excel.</p>
+      <div class="report-panel">
+        <div class="report-controls">
+          <div class="wide">
+            <label for="reportType">Jenis Laporan</label>
+            <select id="reportType">
+              <option value="detail">Detail SO–LO (rincian setiap LO)</option>
+              <option value="summary">Rekap SO per Produk (quantity SO dan status)</option>
+            </select>
+          </div>
+          <div class="wide">
+            <label>Filter SPBU (pilih satu atau lebih)</label>
+            <div id="reportSpbuOptions" style="display:flex;flex-wrap:wrap;gap:10px 22px;padding:10px 12px;border:1px solid var(--border);border-radius:8px;background:#fff">
+              <label style="display:flex;align-items:center;gap:8px;margin:0;font-weight:600;cursor:pointer"><input type="checkbox" class="report-spbu-check" value="SPBU-74.906.07" checked style="width:18px;height:18px;margin:0"> SPBU-74.906.07</label>
+              <label style="display:flex;align-items:center;gap:8px;margin:0;font-weight:600;cursor:pointer"><input type="checkbox" class="report-spbu-check" value="SPBU-74.906.16" checked style="width:18px;height:18px;margin:0"> SPBU-74.906.16</label>
+            </div>
+            <small style="display:block;color:#64748b;margin-top:5px">Kedua pilihan dicentang berarti semua SPBU.</small>
+          </div>
+          <div>
+            <label for="reportStart">Tanggal Mulai</label>
+            <input type="date" id="reportStart">
+          </div>
+          <div>
+            <label for="reportEnd">Tanggal Akhir</label>
+            <input type="date" id="reportEnd">
+          </div>
+        </div>
+        <div class="report-actions">
+          <button type="button" id="previewReportBtn">Tampilkan Preview</button>
+          <button type="button" id="exportReportPdfBtn" class="pdf-btn">⬇ PDF</button>
+          <button type="button" id="exportReportExcelBtn" class="excel-btn">⬇ Excel</button>
+        </div>
+        <div id="reportMessage" style="margin-top:10px;color:#64748b;font-size:.82rem">Periode laporan menggunakan tanggal SO. Data dihitung saat laporan dibuat.</div>
+      </div>
+      <div id="reportPreview" class="report-preview" style="display:none"></div>
+    </div>
+
     <!-- TAB 3: TERTINGGAL -->
     <div id="resumeBBMPage" class="app-tab resume-page">
       <h2>Resume BBM Tertinggal</h2>
@@ -2024,6 +2096,7 @@ body.app-tab-dashboard .floating-nav-addon {
       <button type="button" class="app-tab-btn" data-app-tab="dashboard">📊 Dashboard<small>Monitoring</small></button>
       <button type="button" class="app-tab-btn" data-app-tab="tertinggal">⚠️ Tertinggal<small>Belum Terkirim</small></button>
       <button type="button" class="app-tab-btn" data-app-tab="search">🔎 Cari<small>Pencarian</small></button>
+      <button type="button" class="app-tab-btn" data-app-tab="report">📑 Report<small>PDF / Excel</small></button>
     </nav>
 
 <!-- EDITOR / PIN MODAL -->
@@ -3922,6 +3995,169 @@ body.app-tab-dashboard .floating-nav-addon {
         );
     }
 
+
+    // =========================
+    // REPORT SO-LO — DETAIL + REKAP SO PER PRODUK
+    // =========================
+    let reportSnapshot = null;
+
+    function reportDateLabel(value) {
+        if (!value) return '-';
+        return formatDate(String(value).slice(0, 10));
+    }
+
+    function reportNumber(value) {
+        return Number(value || 0).toLocaleString('id-ID', {minimumFractionDigits:2, maximumFractionDigits:2});
+    }
+
+    function buildReportRows(type, start, end, spbuFilter) {
+        const rows = [];
+        // Urutkan kelompok SO secara kronologis: tanggal paling lama di atas, terbaru di bawah.
+        const chronologicalSO = (resumeSOData || []).slice().sort((a, b) => {
+            const dateCompare = String(a.tanggal_so || '').slice(0, 10).localeCompare(String(b.tanggal_so || '').slice(0, 10));
+            if (dateCompare !== 0) return dateCompare;
+            return String(a.nomor_so || '').localeCompare(String(b.nomor_so || ''), 'id', {numeric:true});
+        });
+        chronologicalSO.forEach(so => {
+            const soDate = String(so.tanggal_so || '').slice(0, 10);
+            if (!soDate || soDate < start || soDate > end) return;
+            if (Array.isArray(spbuFilter) && !spbuFilter.includes(String(so.spbu || ''))) return;
+            (so.so_products || []).forEach(product => {
+                const activeLOs = (product.lo || []).filter(lo => !lo.deleted_at);
+                const totalLO = activeLOs.reduce((sum, lo) => sum + Number(lo.quantity_lo || 0), 0);
+                const qtySO = Number(product.quantity_so || 0);
+                const remaining = Math.max(0, qtySO - totalLO);
+                if (type === 'summary') {
+                    rows.push({
+                        tanggal: soDate, nomorSO: so.nomor_so || '-', produk: product.product_name || '-',
+                        qty: qtySO, qtyLO: totalLO, status: remaining <= 0 ? 'Selesai' : `Ada Sisa (${reportNumber(remaining)} KL)`,
+                        statusCode: remaining <= 0 ? 'done' : 'pending'
+                    });
+                } else {
+                    // Breakdown mengikuti dashboard: satu kelompok SO, lalu rincian per produk dan LO.
+                    rows.push({rowKind:'product',tanggalSO:soDate,nomorSO:so.nomor_so||'-',spbu:so.spbu||'-',produk:product.product_name||'-',qtySO:qtySO,qtyLO:totalLO,remaining:remaining,status:remaining<=0?'Selesai':(totalLO===0?'Belum Terkirim':'Ada Sisa')});
+                    if (activeLOs.length) activeLOs.forEach(lo => rows.push({
+                        rowKind:'lo',tanggalLO:String(lo.tanggal_lo||'').slice(0,10),nomorLO:lo.nomor_lo||'-',qty:Number(lo.quantity_lo||0)
+                    }));
+                    else rows.push({rowKind:'lo',tanggalLO:'',nomorLO:'Belum ada LO',qty:0});
+                }
+            });
+        });
+        if (type === 'summary') rows.sort((a,b) => String(a.tanggal || '').localeCompare(String(b.tanggal || '')) || String(a.nomorSO || '').localeCompare(String(b.nomorSO || '')) || String(a.produk || '').localeCompare(String(b.produk || '')));
+        return rows;
+    }
+
+    function reportTableHtml(snapshot) {
+        const isSummary = snapshot.type === 'summary';
+        const headers = isSummary
+            ? ['No','Tanggal','Nomor SO','Produk','Kuantiti SO (KL)','Kuantiti LO Diterima (KL)','Status']
+            : ['No','Tanggal SO','Nomor SO / SPBU','Produk / Kuantiti SO','Status / Total LO','Tanggal LO','Nomor LO','Kuantiti LO (KL)'];
+        let detailNo = 0;
+        const body = snapshot.rows.map((r,i) => {
+            const productClass = 'report-product-' + String(r.produk).toLowerCase().replace(/[^a-z]/g,'');
+            if (isSummary) return `<tr><td>${i+1}</td><td>${reportDateLabel(r.tanggal)}</td><td>${escapeHtml(r.nomorSO)}</td><td class="${productClass}">${escapeHtml(r.produk)}</td><td class="num">${reportNumber(r.qty)}</td><td class="num">${reportNumber(r.qtyLO)}</td><td class="${r.statusCode==='done'?'report-status-done':'report-status-pending'}">${escapeHtml(r.status)}</td></tr>`;
+            if (r.rowKind === 'product') return `<tr class="report-so-group"><td>${++detailNo}</td><td>${reportDateLabel(r.tanggalSO)}</td><td><strong>${escapeHtml(r.nomorSO)}</strong><br><small>${escapeHtml(r.spbu)}</small></td><td class="${productClass}"><strong>${escapeHtml(r.produk)}</strong><br>Qty SO: ${reportNumber(r.qtySO)} KL</td><td>${r.remaining>0?`<span class="report-status-remaining">${escapeHtml(r.status)}</span>`:`<strong>${escapeHtml(r.status)}</strong>`}<br>Total LO: ${reportNumber(r.qtyLO)} KL${r.remaining>0?`<br><span class="report-remaining-note">Sisa: ${reportNumber(r.remaining)} KL</span>`:''}</td><td colspan="3">Rincian LO Diterima</td></tr>`;
+            return `<tr class="report-lo-child"><td></td><td></td><td></td><td></td><td></td><td>${r.tanggalLO?reportDateLabel(r.tanggalLO):'-'}</td><td>${escapeHtml(r.nomorLO)}</td><td class="num">${reportNumber(r.qty)}</td></tr>`;
+        }).join('');
+        const total = snapshot.rows.reduce((sum,r)=>sum+Number(isSummary ? (r.qty||0) : (r.rowKind==='lo' ? (r.qty||0) : 0)),0);
+        const totalLO = isSummary ? snapshot.rows.reduce((sum,r)=>sum+Number(r.qtyLO||0),0) : 0;
+        const totalCols = headers.length - 1;
+        return `<div class="report-sheet"><div class="report-sheet-head"><div><h2>LAPORAN SO – LO</h2><p>Periode: ${reportDateLabel(snapshot.start)} – ${reportDateLabel(snapshot.end)}</p><p>SPBU: ${snapshot.spbu.length === 2 ? 'Semua SPBU' : snapshot.spbu.map(escapeHtml).join(', ')}</p><p style="font-size:.75rem">Dibuat: ${escapeHtml(snapshot.createdAt)}</p></div><div class="report-brand">SO-LO Monitoring System</div></div><h3 style="margin:0 0 10px;color:#123e70">${isSummary?'Rekap SO per Produk':'Detail Transaksi SO–LO'}</h3><table class="report-table"><thead><tr>${headers.map(h=>`<th>${h}</th>`).join('')}</tr></thead><tbody>${body || `<tr><td colspan="${headers.length}" style="text-align:center;padding:20px">Tidak ada data pada periode ini.</td></tr>`}</tbody><tfoot><tr><td colspan="${isSummary ? 4 : 7}" style="text-align:right">TOTAL KUANTITI ${isSummary ? 'SO' : 'LO'} (KL)</td><td class="num">${reportNumber(total)}</td>${isSummary ? `<td class="num">${reportNumber(totalLO)}</td><td></td>` : ''}</tr></tfoot></table></div>`;
+    }
+
+    function createReportSnapshot() {
+        if (!Array.isArray(resumeSOData) || !resumeSOData.length) throw new Error('Data SO belum tersedia. Periksa koneksi Supabase dan muat ulang dashboard.');
+        const start = document.getElementById('reportStart').value;
+        const end = document.getElementById('reportEnd').value;
+        if (!start || !end) throw new Error('Tanggal mulai dan tanggal akhir wajib dipilih.');
+        if (start > end) throw new Error('Tanggal mulai tidak boleh melebihi tanggal akhir.');
+        const type = document.getElementById('reportType').value;
+        const spbu = [...document.querySelectorAll('.report-spbu-check:checked')].map(el => el.value);
+        if (!spbu.length) throw new Error('Pilih minimal satu SPBU untuk membuat laporan.');
+        const rows = buildReportRows(type,start,end,spbu);
+        return {type,start,end,spbu,rows,createdAt:new Date().toLocaleString('id-ID',{dateStyle:'long',timeStyle:'short'})};
+    }
+
+    function previewReport() {
+        try {
+            reportSnapshot = createReportSnapshot();
+            document.getElementById('reportPreview').innerHTML = reportTableHtml(reportSnapshot);
+            document.getElementById('reportPreview').style.display = 'block';
+            document.getElementById('reportMessage').textContent = `${reportSnapshot.rows.length} baris data. Preview dibuat berdasarkan data Supabase saat ini.`;
+        } catch (error) {
+            document.getElementById('reportMessage').textContent = error.message;
+            alert(error.message);
+        }
+    }
+
+    function ensureReportSnapshot() {
+        // Buat ulang ketika pilihan periode atau jenis laporan berubah.
+        return createReportSnapshot();
+    }
+
+    function exportReportExcel() {
+        try {
+            if (!window.XLSX) throw new Error('Library Excel belum termuat. Periksa koneksi internet.');
+            const snap = ensureReportSnapshot();
+            const isSummary = snap.type === 'summary';
+            let excelDetailNo = 0;
+            const aoa = isSummary
+                ? [['No','Tanggal','Nomor SO','Produk','Kuantiti SO (KL)','Kuantiti LO Diterima (KL)','Status'], ...snap.rows.map((r,i)=>[i+1,reportDateLabel(r.tanggal),r.nomorSO,r.produk,r.qty,r.qtyLO,r.status])]
+                : [['No','Tanggal SO','Nomor SO / SPBU','Produk / Kuantiti SO','Status / Total LO','Tanggal LO','Nomor LO','Kuantiti LO (KL)'], ...snap.rows.map(r=>r.rowKind==='product'?[++excelDetailNo,reportDateLabel(r.tanggalSO),`${r.nomorSO} / ${r.spbu}`,`${r.produk} / ${reportNumber(r.qtySO)} KL`,`${r.status} / ${reportNumber(r.qtyLO)} KL`,'','','']:['','','','','',r.tanggalLO?reportDateLabel(r.tanggalLO):'-',r.nomorLO,reportNumber(r.qty)])];
+            aoa.push(isSummary ? ['','','','TOTAL',snap.rows.reduce((s,r)=>s+r.qty,0),snap.rows.reduce((s,r)=>s+Number(r.qtyLO||0),0),''] : ['','','','','','','TOTAL',snap.rows.reduce((s,r)=>s+(r.rowKind==='lo'?Number(r.qty||0):0),0)]);
+            const ws = XLSX.utils.aoa_to_sheet(aoa);
+            ws['!cols'] = isSummary ? [{wch:6},{wch:16},{wch:18},{wch:18},{wch:20},{wch:25},{wch:24}] : [{wch:6},{wch:16},{wch:24},{wch:26},{wch:26},{wch:16},{wch:20},{wch:20}];
+            ws['!autofilter'] = {ref:XLSX.utils.encode_range({s:{r:0,c:0},e:{r:Math.max(0,aoa.length-2),c:aoa[0].length-1}})};
+            const wb = XLSX.utils.book_new();
+            XLSX.utils.book_append_sheet(wb,ws,isSummary?'Rekap SO per Produk':'Detail SO-LO');
+            const kind = isSummary ? 'Rekap_SO_per_Produk' : 'Detail_SO_LO';
+            const spbuTag = snap.spbu.length === 2 ? 'Semua_SPBU' : snap.spbu.map(x=>x.replaceAll('.','-')).join('_');
+            XLSX.writeFile(wb,`SO_LO_${kind}_${spbuTag}_${snap.start}_${snap.end}.xlsx`);
+            document.getElementById('reportMessage').textContent = 'File Excel berhasil dibuat.';
+        } catch(error) { alert(error.message); }
+    }
+
+    function exportReportPdf() {
+        try {
+            if (!window.jspdf?.jsPDF) throw new Error('Library PDF belum termuat. Periksa koneksi internet.');
+            const snap = ensureReportSnapshot();
+            const isSummary = snap.type === 'summary';
+            const doc = new window.jspdf.jsPDF({orientation:'landscape',unit:'mm',format:'a4'});
+            const title = isSummary ? 'Rekap SO per Produk' : 'Detail Transaksi SO - LO';
+            doc.setFillColor(18,62,112); doc.rect(0,0,297,34,'F');
+            doc.setTextColor(255,255,255); doc.setFont('helvetica','bold'); doc.setFontSize(19); doc.text('LAPORAN SO - LO',14,15);
+            doc.setFont('helvetica','normal'); doc.setFontSize(10); doc.text(`Periode: ${reportDateLabel(snap.start)} - ${reportDateLabel(snap.end)}`,14,23);
+            doc.text(`SPBU: ${snap.spbu.length === 2 ? 'Semua SPBU' : snap.spbu.join(', ')}`,14,29);
+            doc.setFontSize(9); doc.text('SO-LO Monitoring System',283,15,{align:'right'});
+            doc.setTextColor(18,62,112); doc.setFont('helvetica','bold'); doc.setFontSize(13); doc.text(title,14,48);
+            doc.setTextColor(80,90,105); doc.setFont('helvetica','normal'); doc.setFontSize(8); doc.text(`Dibuat: ${snap.createdAt}`,14,54);
+            const head = isSummary ? [['No','Tanggal','Nomor SO','Produk','Kuantiti SO (KL)','Kuantiti LO Diterima (KL)','Status']] : [['No','Tanggal SO','Nomor SO / SPBU','Produk / Kuantiti SO','Status / Total LO','Tanggal LO','Nomor LO','Kuantiti LO (KL)']];
+            let pdfDetailNo = 0;
+            const body = snap.rows.map((r,i)=> isSummary ? [i+1,reportDateLabel(r.tanggal),r.nomorSO,r.produk,reportNumber(r.qty),reportNumber(r.qtyLO),r.status] : r.rowKind==='product'?[++pdfDetailNo,reportDateLabel(r.tanggalSO),`${r.nomorSO} / ${r.spbu}`,`${r.produk} / ${reportNumber(r.qtySO)} KL`,`${r.status} / ${reportNumber(r.qtyLO)} KL`,'','',''] : ['', '', '', '', '', r.tanggalLO?reportDateLabel(r.tanggalLO):'-',r.nomorLO,reportNumber(r.qty)]);
+            const total = snap.rows.reduce((s,r)=>s+Number(r.qty||0),0);
+            body.push(isSummary ? ['','','','TOTAL',reportNumber(total),reportNumber(snap.rows.reduce((s,r)=>s+Number(r.qtyLO||0),0)),''] : ['','','','','','','TOTAL',reportNumber(total)]);
+            doc.autoTable({startY:60,head,body,theme:'grid',styles:{font:'helvetica',fontSize:8,cellPadding:3,lineColor:[190,205,220],lineWidth:.2,textColor:[25,38,55]},headStyles:{fillColor:[18,68,119],textColor:255,fontStyle:'bold',halign:'center'},alternateRowStyles:{fillColor:[235,244,253]},columnStyles:{0:{halign:'center'},[isSummary?4:7]:{halign:'right'},...(isSummary?{5:{halign:'right'}}:{})},didParseCell:data=>{if(!isSummary && data.section==='body' && snap.rows[data.row.index]?.rowKind==='product'){data.cell.styles.fillColor=[220,235,250];data.cell.styles.fontStyle='bold';if(data.column.index===4 && Number(snap.rows[data.row.index]?.remaining)>0){data.cell.styles.fillColor=[255,207,102];data.cell.styles.textColor=[113,63,0];}} if(!isSummary && data.section==='body' && snap.rows[data.row.index]?.rowKind==='lo'){data.cell.styles.textColor=[65,80,100];} if(data.section==='body' && data.row.index===body.length-1){data.cell.styles.fillColor=[205,226,249];data.cell.styles.fontStyle='bold';data.cell.styles.textColor=[15,47,89];} if(isSummary && data.section==='body' && data.column.index===6 && data.row.index<body.length-1){const status=String(data.cell.raw);data.cell.styles.fillColor=status==='Selesai'?[220,252,231]:[254,243,199];data.cell.styles.textColor=status==='Selesai'?[22,101,52]:[133,77,14];data.cell.styles.fontStyle='bold';}} ,margin:{left:14,right:14,bottom:14}});
+            const kind = isSummary ? 'Rekap_SO_per_Produk' : 'Detail_SO_LO';
+            const spbuTag = snap.spbu.length === 2 ? 'Semua_SPBU' : snap.spbu.map(x=>x.replaceAll('.','-')).join('_');
+            doc.save(`SO_LO_${kind}_${spbuTag}_${snap.start}_${snap.end}.pdf`);
+            document.getElementById('reportMessage').textContent = 'File PDF berhasil dibuat.';
+        } catch(error) { alert(error.message); }
+    }
+
+    function initReportControls() {
+        const today = new Date();
+        const localISO = new Date(today.getTime()-today.getTimezoneOffset()*60000).toISOString().slice(0,10);
+        const from = document.getElementById('reportStart');
+        const to = document.getElementById('reportEnd');
+        if (from && !from.value) from.value = localISO.slice(0,8)+'01';
+        if (to && !to.value) to.value = localISO;
+        document.getElementById('previewReportBtn')?.addEventListener('click',previewReport);
+        document.getElementById('exportReportPdfBtn')?.addEventListener('click',exportReportPdf);
+        document.getElementById('exportReportExcelBtn')?.addEventListener('click',exportReportExcel);
+        ['reportStart','reportEnd','reportType'].forEach(id=>document.getElementById(id)?.addEventListener('change',()=>{reportSnapshot=null;}));
+        document.querySelectorAll('.report-spbu-check').forEach(el=>el.addEventListener('change',()=>{reportSnapshot=null;}));
+    }
+
     // =========================
     // HELPERS
     // =========================
@@ -3981,14 +4217,15 @@ body.app-tab-dashboard .floating-nav-addon {
 
     // V1: navigasi 4 tab utama — UI only, data/Supabase logic tetap sama.
     function setAppTab(tab) {
-        document.body.classList.remove('app-tab-lo', 'app-tab-dashboard', 'app-tab-tertinggal', 'app-tab-search');
+        document.body.classList.remove('app-tab-lo', 'app-tab-dashboard', 'app-tab-tertinggal', 'app-tab-search', 'app-tab-report');
         document.body.classList.add(`app-tab-${tab}`);
 
         const pages = {
             lo: document.getElementById('loTabPage'),
             dashboard: document.getElementById('resumeDashboardPage'),
             tertinggal: document.getElementById('resumeBBMPage'),
-            search: document.getElementById('searchPage')
+            search: document.getElementById('searchPage'),
+            report: document.getElementById('reportPage')
         };
         Object.entries(pages).forEach(([key, el]) => {
             if (el) el.classList.toggle('active', key === tab);
@@ -3998,6 +4235,7 @@ body.app-tab-dashboard .floating-nav-addon {
         });
         if (tab === 'tertinggal') renderResumeBBM();
         if (tab === 'search') renderSearchResults(false);
+        if (tab === 'report') initReportControls();
         window.scrollTo({top:0, behavior:'smooth'});
     }
 
@@ -4315,6 +4553,7 @@ body.app-tab-dashboard .floating-nav-addon {
             btn.addEventListener('click', () => setAppTab(btn.dataset.appTab));
         });
         initSearchV1();
+        initReportControls();
         // Mulai dari workflow operasional: Input LO.
         setAppTab('lo');
     });
